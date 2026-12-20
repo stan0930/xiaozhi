@@ -28,36 +28,11 @@ void xiaozhi_button_init(void)
         ESP_LOGE(TAG,"init adc2 button success");
         
     }
-    //4.一个按键可以同时注册多个事件
-    //第一个参数：ADC按键句柄 第二个参数：注册事件 第三个参数：长按次数设置或多次按设置时间
-    //第四个参数：事件回调函数 第五个参数：回调函数注册参数
-    iot_button_register_cb(btn2_handle,BUTTON_SINGLE_CLICK,NULL,btn2_cb,(void *)1);
-    iot_button_register_cb(btn2_handle,BUTTON_DOUBLE_CLICK,NULL,btn2_cb,(void *)2);
 
-    //设置长按的时间
-    button_event_args_t long_params = {
-            .long_press = {
-                .press_time = 3000
-            }
-    };
-
-    iot_button_register_cb(btn2_handle,BUTTON_LONG_PRESS_UP,&long_params,btn2_cb,(void *)3);
 }
 
-
-void btn2_cb(void *button_handle, void *usr_data){
-
-        uint8_t data = usr_data;
-        switch(data)
-        {
-            case 1:
-                ESP_LOGE(TAG,"btn2_cb single click");
-                break;
-            case 2:
-                ESP_LOGE(TAG,"btn2_cb double click");
-                break;
-            case 3:
-                ESP_LOGE(TAG,"btn2_cb long press up");
-                break;
-        }
+//注册ADC按键2事件回调
+void xiaozhi_button2_register(button_event_t event_type,button_event_args_t *event_args,button_cb_t cb,void * usr_data){
+    //ADC2按键注册事件
+    iot_button_register_cb(btn2_handle,event_type,event_args,cb,usr_data);
 }

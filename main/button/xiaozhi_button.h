@@ -7,6 +7,10 @@
 #include "esp_err.h"
 #include "esp_log.h"
 
+//1.ADC按键初始化
 void xiaozhi_button_init(void);
+
+//2.给ADC2按键注册事件
+void xiaozhi_button2_register(button_event_t event_type,button_event_args_t *event_args,button_cb_t cb,void * usr_data);
 
 #endif
