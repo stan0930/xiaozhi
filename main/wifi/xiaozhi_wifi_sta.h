@@ -11,6 +11,15 @@
 #include "nvs_flash.h"
 #include "lwip/err.h"
 #include "lwip/sys.h"
+/**************配网新增头文件********************************************** */
+#include <stdio.h>
+//蓝牙配网
+#include <wifi_provisioning/manager.h>
+//蓝牙配网
+#include <wifi_provisioning/scheme_ble.h>
+//二维码生成
+#include "qrcode.h"
+
 #define EXAMPLE_ESP_WIFI_SSID      CONFIG_ESP_WIFI_SSID
 #define EXAMPLE_ESP_WIFI_PASS      CONFIG_ESP_WIFI_PASSWORD
 #define EXAMPLE_ESP_MAXIMUM_RETRY  CONFIG_ESP_MAXIMUM_RETRY
@@ -43,9 +52,16 @@
 #endif
 #define WIFI_CONNECTED_BIT BIT0
 #define WIFI_FAIL_BIT      BIT1
+#define PROV_QR_VERSION         "v1"
+#define PROV_TRANSPORT_SOFTAP   "softap"
+#define PROV_TRANSPORT_BLE      "ble"
+#define QRCODE_BASE_URL         "https://espressif.github.io/esp-jumpstart/qrcode.html"
 
 
 //1.wifi_sta模式初始化
 void xiaozhi_wifi_sta_init(void);
+
+//2.擦除wifi配网信息
+void xiaozhi_wifi_reset(void);
 
 #endif
