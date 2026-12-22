@@ -3,6 +3,7 @@
 #include "xiaozhi_button.h"
 #include "xiaozhi_wifi_sta.h"
 #include "xiaozhi_lcd.h"
+#include "xiaozhi_lvgl.h"
 
 static const char *TAG = "button_test";
 
@@ -47,7 +48,11 @@ void app_main(void)
     // xiaozhi_wifi_sta_init();
 
     // 初始化lcd
-    xiaozhi_LCD_init();
-    xiaozhi_LCD_Get_Image();
-    xiaozhi_LCD_Show_Image();
+    // xiaozhi_LCD_init();
+    // xiaozhi_LCD_Get_Image();
+    // xiaozhi_LCD_Show_Image();
+
+    xiaozhi_lvgl_init();
+    xiaozhi_lvgl_test();
+
 }

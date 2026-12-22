@@ -4,10 +4,12 @@ idf_component_register(
                     "./button/xiaozhi_button.c"
                     "./wifi/xiaozhi_wifi_sta.c"
                     "./lcd/xiaozhi_lcd.c"
+                    "./lvgl/xiaozhi_lvgl.c"
                     INCLUDE_DIRS 
                     "."
                     "./button"
                     "./wifi"
                     "./lcd"
+                    "./lvgl"
                     EMBED_FILES image.jpg
                     )

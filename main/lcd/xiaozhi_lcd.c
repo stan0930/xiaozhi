@@ -86,10 +86,10 @@ void xiaozhi_LCD_init(void)
     gpio_set_level(EXAMPLE_PIN_NUM_BK_LIGHT, EXAMPLE_LCD_BK_LIGHT_ON_LEVEL);
 
 
-    //双缓冲区开辟空间 用于存储计算好的行数据 2行数据
-    for(uint8_t i = 0; i < 2; i++){
-        s_lines[i] = heap_caps_malloc(EXAMPLE_LCD_H_RES * EXAMPLE_LCD_V_RES * sizeof(uint16_t), MALLOC_CAP_DMA);
-    }
+    // //双缓冲区开辟空间 用于存储计算好的行数据 2行数据
+    // for(uint8_t i = 0; i < 2; i++){
+    //     s_lines[i] = heap_caps_malloc(EXAMPLE_LCD_H_RES * EXAMPLE_LCD_V_RES * sizeof(uint16_t), MALLOC_CAP_DMA);
+    // }
 }
 
 //2.获取整张图像的数据
