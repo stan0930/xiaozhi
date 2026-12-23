@@ -6,6 +6,26 @@ extern esp_lcd_panel_io_handle_t io_handle;
 extern esp_lcd_panel_handle_t panel_handle;
 
 static lv_display_t *lvgl_disp = NULL;
+
+//lvgl相关参数
+//屏幕->根组件
+lv_obj_t *screen;
+//二维码组件
+lv_obj_t *qrcode;
+lv_obj_t *title_label;
+lv_obj_t *face_label;
+lv_obj_t *dialog;
+
+//中文字体
+extern lv_font_t font_puhui_14_1;
+extern lv_font_t font_puhui_16_4;
+extern lv_font_t font_puhui_20_4;
+extern lv_font_t font_puhui_30_4;
+
+//二维码颜色
+#define QR_DARK (lv_color_hex(0x000000))
+#define QR_LIGHT (lv_color_hex(0xffffff))
+
 void xiaozhi_lvgl_init(void){
     //1.初始化液晶显示屏
     xiaozhi_LCD_init();
@@ -50,9 +70,13 @@ void xiaozhi_lvgl_init(void){
     //lvgl与屏幕进行关联
     lvgl_disp = lvgl_port_add_disp(&disp_cfg);
 
+
+
+    //初始化屏幕组件【根组件】，目前唯一的一个
+    screen = lv_screen_active();
+    //设置屏幕的背景颜色
+    lv_obj_set_style_bg_color(screen, lv_color_hex(0x003a57), 0);
 }
-
-
 void xiaozhi_lvgl_test(void){
     //进入临界区
     lvgl_port_lock(0);
@@ -89,4 +113,113 @@ void xiaozhi_lvgl_test(void){
 
     //退出临界区
     lvgl_port_unlock();
+}
+
+void xiaozhi_lvgl_show_qrcode(char *qrcode_data)
+{
+    // 进入临界区
+    lvgl_port_lock(0);
+    // 二维码组件:将二维码展示在屏幕上
+    qrcode = lv_qrcode_create(screen);
+    //设置二维码尺寸大小
+    lv_qrcode_set_size(qrcode, 150);
+    //设置二维码的颜色
+    lv_qrcode_set_dark_color(qrcode, QR_DARK);
+    lv_qrcode_set_light_color(qrcode, QR_LIGHT);
+    //二维码展示内容
+    lv_qrcode_set_data(qrcode, qrcode_data);
+    //二维码的内容与边框之间留有缝隙
+    lv_qrcode_set_quiet_zone(qrcode, true);
+    //二维码边框设置
+    lv_obj_set_style_border_color(qrcode, QR_DARK, 0);
+    lv_obj_set_style_border_width(qrcode, 4, 0);
+    //设置二维码的位置
+    lv_obj_set_align(qrcode, LV_ALIGN_CENTER);
+    // 退出临界区
+    lvgl_port_unlock();
+
+}
+
+void xiaozhi_lvgl_del_qrcode(void){
+    lvgl_port_lock(0);
+    //删除二维码组件
+    lv_obj_del(qrcode);
+    //退出临界区
+    lvgl_port_unlock();
+}
+//屏幕的布局
+void xiaozhi_lvgl_layout(void){
+    //进入临界区
+    lvgl_port_lock(0);
+    //标题部分-显示文字内容，label
+    title_label = lv_label_create(screen);
+    //标题内容
+    lv_label_set_text(title_label, "xiaozhi");
+    //标题位置
+    lv_obj_set_align(title_label, LV_ALIGN_TOP_MID);
+    //设置标题颜色
+    lv_obj_set_style_text_color(title_label, lv_color_hex(0xFFFFFF), 0);
+    //设置标题字体
+    //1.组件 2.字体 lv_font_t 结构体变量地址 3.样式选择器 0:表示label平时就用这个字体
+    lv_obj_set_style_text_font(title_label,&font_puhui_16_4, 0);
+
+
+    //***********中间内容****************************************** */
+    //表情包
+    face_label = lv_label_create(screen);
+    //标题内容
+    lv_label_set_text(face_label, "emoji");
+    //标题位置
+    lv_obj_set_align(face_label, LV_ALIGN_CENTER);
+    //设置标题颜色
+    lv_obj_set_style_text_color(face_label, lv_color_hex(0xFFFFFF), 0);
+    //***********底部内容****************************************** */
+    //说的话
+    //标题部分-显示文字内容，label
+    dialog = lv_label_create(screen);
+    //标题内容
+    lv_label_set_text(dialog, "nihaowoshixiaozhi");
+    //标题位置
+    lv_obj_set_align(dialog, LV_ALIGN_BOTTOM_MID);
+    //设置标题颜色
+    lv_obj_set_style_text_color(dialog, lv_color_hex(0xFFFFFF), 0);
+    //对话内容可以换行
+    lv_label_set_long_mode(dialog, LV_LABEL_LONG_MODE_WRAP);
+    lv_obj_set_width(dialog, lv_pct(90));
+    lv_obj_set_height(dialog, LV_SIZE_CONTENT);//根据内容自适应高度
+    //设置对话字体
+    lv_obj_set_style_text_font(dialog,&font_puhui_20_4, 0);
+    //退出临界区
+    lvgl_port_unlock();
+}
+
+//更新标题内容
+void xiaozhi_lvgl_update_title(const char *text)
+{
+    if (lvgl_port_lock(0)) {
+        if (title_label != NULL && text != NULL) {
+            lv_label_set_text(title_label, text);
+        }
+        lvgl_port_unlock();
+    }
+}
+//更新表情包
+void xiaozhi_lvgl_update_face(const char *text)
+{
+    if (lvgl_port_lock(0)) {
+        if (face_label != NULL && text != NULL) {
+            lv_label_set_text(face_label, text);
+        }
+        lvgl_port_unlock();
+    }
+}
+//更新对话内容
+void xiaozhi_lvgl_update_dialogue(const char *text)
+{
+    if (lvgl_port_lock(0)) {
+        if (dialog != NULL && text != NULL) {
+            lv_label_set_text(dialog, text);
+        }
+        lvgl_port_unlock();
+    }
 }

@@ -19,6 +19,7 @@
 #include <wifi_provisioning/scheme_ble.h>
 //二维码生成
 #include "qrcode.h"
+#include "xiaozhi_lvgl.h"
 
 #define EXAMPLE_ESP_WIFI_SSID      CONFIG_ESP_WIFI_SSID
 #define EXAMPLE_ESP_WIFI_PASS      CONFIG_ESP_WIFI_PASSWORD

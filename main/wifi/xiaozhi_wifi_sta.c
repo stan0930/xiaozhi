@@ -62,13 +62,17 @@ static void event_handler(void* arg, esp_event_base_t event_base,int32_t event_i
 #endif
                 break;
             }
+            //配网成功
             case WIFI_PROV_CRED_SUCCESS:
+
                 ESP_LOGI(TAG, "Provisioning successful");
 #ifdef CONFIG_EXAMPLE_RESET_PROV_MGR_ON_FAILURE
                 retries = 0;
 #endif
                 break;
+            //配网结束
             case WIFI_PROV_END:
+                xiaozhi_lvgl_del_qrcode();
                 //配网结束，反初始化管理器，配网结束不再需要蓝牙
                 wifi_prov_mgr_deinit();
                 break;
@@ -126,15 +130,15 @@ static void wifi_prov_print_qr(const char *name, const char *username, const cha
     }
     //到这里二维码需要展示的字符串已经生成
 
-    esp_qrcode_config_t cfg = ESP_QRCODE_CONFIG_DEFAULT();
-    esp_qrcode_generate(&cfg, payload);
+    // esp_qrcode_config_t cfg = ESP_QRCODE_CONFIG_DEFAULT();
+    // esp_qrcode_generate(&cfg, payload);
+    //通过液晶显示屏展示二维码
+    xiaozhi_lvgl_show_qrcode(payload);
     
 }
 
 void wifi_init_sta(void)
 {
-
-
     //1.事件标志组：用于任务间通信
     s_wifi_event_group = xEventGroupCreate();
     //2.tcp/ip栈初始化
@@ -142,11 +146,6 @@ void wifi_init_sta(void)
     esp_netif_init();
     //创建事件循环，本质：底层创建freertos任务，实际检测，wifi连接到AP热点，当前设备是否获取ip，断开连接
     esp_event_loop_create_default();
-
-
-
-
-
     //3.创建默认的wifi接口
     esp_netif_create_default_wifi_sta();
     //4.初始化wifi

@@ -1,7 +1,12 @@
 {
   "C_Cpp.intelliSenseEngine": "default",
   "C_Cpp.dimInactiveRegions": true,
+  "C_Cpp.errorSquiggles": "enabledIfIncludesResolve",
   "C_Cpp.codeAnalysis.runAutomatically": true,
+  "C_Cpp.codeAnalysis.exclude": {
+    "**/managed_components/espressif__esp_lvgl_port/examples/**": true,
+    "**/managed_components/espressif__esp_lvgl_port/src/lvgl8/**": true
+  },
   "C_Cpp.codeAnalysis.clangTidy.enabled": true,
   "C_Cpp.codeAnalysis.clangTidy.checks.enabled": [
     "readability-duplicate-include"
@@ -18,8 +23,8 @@
     "--removed-arg=-fstrict-volatile-bitfields",
     "--removed-arg=-mdisable-hardware-atomics",
     "--extra-arg=--target=xtensa-esp32s3-elf",
-    "--extra-arg=-isystem${env:IDF_TOOLS_PATH}/tools/xtensa-esp-elf/esp-13.2.0_20240530/xtensa-esp-elf/xtensa-esp-elf/include",
-    "--extra-arg=-resource-dir=${env:IDF_TOOLS_PATH}/tools/esp-clang/16.0.1-fe4f10a809/esp-clang/lib/clang/16"
+    "--extra-arg=-isystemH:/Espressif/tools/xtensa-esp-elf/esp-13.2.0_20240530/xtensa-esp-elf/xtensa-esp-elf/include",
+    "--extra-arg=-resource-dir=H:/Espressif/tools/esp-clang/16.0.1-fe4f10a809/esp-clang/lib/clang/16"
   ],
   "idf.extensionActivationMode": "always",
   "cmake.configureOnOpen": false,
