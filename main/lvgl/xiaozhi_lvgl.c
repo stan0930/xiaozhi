@@ -1,4 +1,6 @@
 #include "xiaozhi_lvgl.h"
+#include <string.h>
+#include "esp_log.h"
 //在xiaozhi_lcd.c中定义了io_handle和panel_handle，这里需要extern声明
 //spi通讯的io句柄
 extern esp_lcd_panel_io_handle_t io_handle;
@@ -12,9 +14,10 @@ static lv_display_t *lvgl_disp = NULL;
 lv_obj_t *screen;
 //二维码组件
 lv_obj_t *qrcode;
-lv_obj_t *title_label;
-lv_obj_t *face_label;
+lv_obj_t *title;
 lv_obj_t *dialog;
+lv_obj_t *emoji;
+
 
 //中文字体
 extern lv_font_t font_puhui_14_1;
@@ -152,33 +155,31 @@ void xiaozhi_lvgl_layout(void){
     //进入临界区
     lvgl_port_lock(0);
     //标题部分-显示文字内容，label
-    title_label = lv_label_create(screen);
+    title = lv_label_create(screen);
     //标题内容
-    lv_label_set_text(title_label, "xiaozhi");
+    lv_label_set_text(title, "");
     //标题位置
-    lv_obj_set_align(title_label, LV_ALIGN_TOP_MID);
+    lv_obj_set_align(title, LV_ALIGN_TOP_MID);
     //设置标题颜色
-    lv_obj_set_style_text_color(title_label, lv_color_hex(0xFFFFFF), 0);
+    lv_obj_set_style_text_color(title, lv_color_hex(0xFFFFFF), 0);
     //设置标题字体
     //1.组件 2.字体 lv_font_t 结构体变量地址 3.样式选择器 0:表示label平时就用这个字体
-    lv_obj_set_style_text_font(title_label,&font_puhui_16_4, 0);
+    lv_obj_set_style_text_font(title,&font_puhui_16_4, 0);
 
 
     //***********中间内容****************************************** */
-    //表情包
-    face_label = lv_label_create(screen);
-    //标题内容
-    lv_label_set_text(face_label, "emoji");
-    //标题位置
-    lv_obj_set_align(face_label, LV_ALIGN_CENTER);
-    //设置标题颜色
-    lv_obj_set_style_text_color(face_label, lv_color_hex(0xFFFFFF), 0);
+    // 默认显示中性表情，之后由 xiaozhi_lvgl_update_face 切换
+    emoji = lv_label_create(screen);
+    lv_obj_set_style_text_font(emoji, font_emoji_64_init(), LV_PART_MAIN);
+    lv_label_set_text(emoji, emoji_array[0].text);
+    lv_obj_set_align(emoji, LV_ALIGN_CENTER);
+
     //***********底部内容****************************************** */
     //说的话
     //标题部分-显示文字内容，label
     dialog = lv_label_create(screen);
     //标题内容
-    lv_label_set_text(dialog, "nihaowoshixiaozhi");
+    lv_label_set_text(dialog, "");
     //标题位置
     lv_obj_set_align(dialog, LV_ALIGN_BOTTOM_MID);
     //设置标题颜色
@@ -196,22 +197,29 @@ void xiaozhi_lvgl_layout(void){
 //更新标题内容
 void xiaozhi_lvgl_update_title(const char *text)
 {
-    if (lvgl_port_lock(0)) {
-        if (title_label != NULL && text != NULL) {
-            lv_label_set_text(title_label, text);
+    if (text != NULL && lvgl_port_lock(0)) {
+        if (title != NULL) {
+            lv_label_set_text(title, text);
         }
         lvgl_port_unlock();
     }
 }
 //更新表情包
-void xiaozhi_lvgl_update_face(const char *text)
+void xiaozhi_lvgl_update_face(const char *face_content)
 {
-    if (lvgl_port_lock(0)) {
-        if (face_label != NULL && text != NULL) {
-            lv_label_set_text(face_label, text);
-        }
-        lvgl_port_unlock();
+    if (face_content == NULL || !lvgl_port_lock(0)) {
+        return;
     }
+    if (emoji != NULL) {
+        for (size_t i = 0; i < sizeof(emoji_array) / sizeof(emoji_array[0]); i++) {
+            if (strcmp(face_content, emoji_array[i].emotion) == 0) {
+                lv_label_set_text(emoji, emoji_array[i].text);
+                ESP_LOGI("xiaozhi_lvgl", "Face: %s %s", face_content, lv_label_get_text(emoji));
+                break;
+            }
+        }
+    }
+    lvgl_port_unlock();
 }
 //更新对话内容
 void xiaozhi_lvgl_update_dialogue(const char *text)

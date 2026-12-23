@@ -4,6 +4,8 @@
 
 #include "xiaozhi_lcd.h"
 #include "esp_lvgl_port.h"
+#include "xiaozhi_data.h"
+#include "font_emoji.h"
 
 //1.初始化lvgl
 void xiaozhi_lvgl_init(void);

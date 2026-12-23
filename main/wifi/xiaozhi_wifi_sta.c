@@ -74,6 +74,9 @@ static void event_handler(void* arg, esp_event_base_t event_base,int32_t event_i
             case WIFI_PROV_END:
                 xiaozhi_lvgl_del_qrcode();
                 //配网结束，反初始化管理器，配网结束不再需要蓝牙
+                    xiaozhi_lvgl_update_title("尚硅谷AI小智");
+                    xiaozhi_lvgl_update_face("angry");
+                    xiaozhi_lvgl_update_dialogue("你好呀,我是小智,有什么想和我聊的吗?");
                 wifi_prov_mgr_deinit();
                 break;
             default:
@@ -129,6 +132,9 @@ static void wifi_prov_print_qr(const char *name, const char *username, const cha
                     PROV_QR_VERSION, name, transport);
     }
     //到这里二维码需要展示的字符串已经生成
+
+    //提示信息顶部
+    xiaozhi_lvgl_update_title("请扫描二维码");
 
     // esp_qrcode_config_t cfg = ESP_QRCODE_CONFIG_DEFAULT();
     // esp_qrcode_generate(&cfg, payload);

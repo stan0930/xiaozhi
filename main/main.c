@@ -6,7 +6,7 @@
 
 static const char *TAG = "button_test";
 
-static void button_test_cb(void *button_handle, void *usr_data)
+static void adc_button_callBack(void *button_handle, void *usr_data)
 {
     int button_number = (int)(intptr_t)usr_data;
     switch (button_number)
@@ -28,12 +28,20 @@ static void button_test_cb(void *button_handle, void *usr_data)
 
 void app_main(void)
 {
-    //初始化 LCD 和 LVGL
+    // 初始化lvgl
     xiaozhi_lvgl_init();
+    // 显示布局
+    xiaozhi_lvgl_layout();//搞了三个label
 
-    //初始化wifi_sta
+    // 初始化WIFI
     xiaozhi_wifi_sta_init();
 
-    //屏幕的布局
-    xiaozhi_lvgl_layout();
+
+    // 按键初始化
+    xiaozhi_button_init();
+
+    // 按键2、3注册事件:单机事件
+    xiaozhi_button2_register(BUTTON_SINGLE_CLICK, NULL, adc_button_callBack, (void *)1);
+    xiaozhi_button3_register(BUTTON_SINGLE_CLICK, NULL, adc_button_callBack, (void *)2);
+    xiaozhi_button3_register(BUTTON_DOUBLE_CLICK, NULL, adc_button_callBack, (void *)3);
 }
