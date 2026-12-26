@@ -3,8 +3,9 @@
 #include "xiaozhi_button.h"
 #include "xiaozhi_wifi_sta.h"
 #include "xiaozhi_lvgl.h"
+#include "xiaozhi_http.h"
 
-static const char *TAG = "button_test";
+static const char *TAG = "main";
 
 static void adc_button_callBack(void *button_handle, void *usr_data)
 {
@@ -28,15 +29,6 @@ static void adc_button_callBack(void *button_handle, void *usr_data)
 
 void app_main(void)
 {
-    // 初始化lvgl
-    xiaozhi_lvgl_init();
-    // 显示布局
-    xiaozhi_lvgl_layout();//搞了三个label
-
-    // 初始化WIFI
-    xiaozhi_wifi_sta_init();
-
-
     // 按键初始化
     xiaozhi_button_init();
 
@@ -44,4 +36,17 @@ void app_main(void)
     xiaozhi_button2_register(BUTTON_SINGLE_CLICK, NULL, adc_button_callBack, (void *)1);
     xiaozhi_button3_register(BUTTON_SINGLE_CLICK, NULL, adc_button_callBack, (void *)2);
     xiaozhi_button3_register(BUTTON_DOUBLE_CLICK, NULL, adc_button_callBack, (void *)3);
+
+    // 初始化lvgl
+    xiaozhi_lvgl_init();
+    // 显示布局
+    xiaozhi_lvgl_layout();//搞了三个label
+
+    // 初始化WIFI
+    xiaozhi_wifi_sta_init();
+    // 初始化HTTP
+    xiaozhi_http_init();
+
+
+
 }
