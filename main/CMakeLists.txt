@@ -7,6 +7,7 @@ idf_component_register(
                     "./lvgl/xiaozhi_lvgl.c"
                     "./data/xiaozhi_data.c"
                     "./http/xiaozhi_http.c"
+                    "./audio/xiaozhi_audio.c"
                     INCLUDE_DIRS 
                     "."
                     "./button"
@@ -15,5 +16,6 @@ idf_component_register(
                     "./lvgl"
                     "./data"
                     "./http"
+                    "./audio"
                     EMBED_FILES image.jpg
                     )

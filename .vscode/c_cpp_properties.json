@@ -1,11 +1,49 @@
 {
+  "env": {
+    "idfComponents": "H:/Espressif/frameworks/esp-idf-v5.3.1/components"
+  },
   "configurations": [
     {
       "name": "ESP-IDF",
       "compilerPath": "H:/Espressif/tools/xtensa-esp-elf/esp-13.2.0_20240530/xtensa-esp-elf/bin/xtensa-esp32s3-elf-gcc.exe",
       "compileCommands": "${workspaceFolder}/build/compile_commands.json",
       "intelliSenseMode": "windows-gcc-x86",
+      "defines": [
+        "ESP_PLATFORM",
+        "UNITY_INCLUDE_CONFIG_H",
+        "SOC_MMU_PAGE_SIZE=CONFIG_MMU_PAGE_SIZE",
+        "SOC_XTAL_FREQ_MHZ=CONFIG_XTAL_FREQ",
+        "_GNU_SOURCE"
+      ],
       "includePath": [
+        "${workspaceFolder}/build/config",
+        "${idfComponents}/newlib/platform_include",
+        "${idfComponents}/freertos/config/include",
+        "${idfComponents}/freertos/config/include/freertos",
+        "${idfComponents}/freertos/config/xtensa/include",
+        "${idfComponents}/freertos/FreeRTOS-Kernel/include",
+        "${idfComponents}/freertos/FreeRTOS-Kernel/portable/xtensa/include",
+        "${idfComponents}/freertos/FreeRTOS-Kernel/portable/xtensa/include/freertos",
+        "${idfComponents}/freertos/esp_additions/include",
+        "${idfComponents}/esp_hw_support/include",
+        "${idfComponents}/heap/include",
+        "${idfComponents}/log/include",
+        "${idfComponents}/soc/esp32s3",
+        "${idfComponents}/soc/esp32s3/include",
+        "${idfComponents}/hal/include",
+        "${idfComponents}/esp_rom/include",
+        "${idfComponents}/esp_common/include",
+        "${idfComponents}/esp_system/include",
+        "${idfComponents}/xtensa/esp32s3/include",
+        "${idfComponents}/xtensa/include",
+        "${idfComponents}/esp_pm/include",
+        "${idfComponents}/esp_driver_i2s/include",
+        "${idfComponents}/esp_driver_i2c/include",
+        "${idfComponents}/unity/include",
+        "${idfComponents}/unity/unity/src",
+        "${workspaceFolder}/managed_components/espressif__esp_codec_dev/include",
+        "${workspaceFolder}/managed_components/espressif__esp_codec_dev/interface",
+        "${workspaceFolder}/managed_components/espressif__esp_codec_dev/device/include",
         "${workspaceFolder}/**"
       ],
       "browse": {
