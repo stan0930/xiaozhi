@@ -8,6 +8,7 @@ idf_component_register(
                     "./data/xiaozhi_data.c"
                     "./http/xiaozhi_http.c"
                     "./audio/xiaozhi_audio.c"
+                    "./audio/xiaozhi_sr.c"
                     INCLUDE_DIRS 
                     "."
                     "./button"

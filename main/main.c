@@ -4,6 +4,7 @@
 #include "xiaozhi_lvgl.h"
 #include "xiaozhi_http.h"
 #include "xiaozhi_audio.h"
+#include "xiaozhi_sr.h"
 
 static const char *TAG = "main";
 
@@ -48,15 +49,16 @@ void app_main(void)
     // xiaozhi_http_init();
 
     //测试录制与播放
-    xiaozhi_audio_init();
-    uint8_t buf[1024];
-    while (1)
-    {
-        //持续录制音频
-        xiaozhi_audio_record(buf, sizeof(buf));
-        //播放录制的音频数据
-        xiaozhi_audio_play(buf, sizeof(buf));
-    }
+    // xiaozhi_audio_init();
+    // uint8_t buf[1024];
+    // while (1)
+    // {
+    //     //持续录制音频
+    //     xiaozhi_audio_record(buf, sizeof(buf));
+    //     //播放录制的音频数据
+    //     xiaozhi_audio_play(buf, sizeof(buf));
+    // }
     
+    xiaozhi_sr_init();  
 
 }
