@@ -1,5 +1,7 @@
 #ifndef XIAOZHI_DATA_H
 #define XIAOZHI_DATA_H
+#include "stdbool.h"
+#include "esp_vad.h"
 
 //用一个结构体变量表示一个表情：21个
 typedef struct{
@@ -7,6 +9,27 @@ typedef struct{
     char * text;
 }EMOJI_T;
 
+//给后面websocket组件用的结构体成员，用于保存sr检测到的唤醒词
+//定义一个结构体：将来全部组件共用数据，都挂在结构体身上
+typedef struct{
+    //SR:用于标记是否检测到唤醒词
+    //结构体成员用于保存sr是否检测到唤醒词
+    bool is_wake_flag;
+    //结构体成员用于保存sr检测到唤醒词的回调函数
+    void (*sr_detect_wakeup_callBack)(void);
+    //--------------------------------------
+    //当前语音状态
+    vad_state_t current_vad_state;
+    //上次语音状态
+    vad_state_t last_vad_state;
+    //注册语音状态发生变化回调
+    void (*vad_state_change_callBack)(void);
+
+
+}XIAOZHI_DATA_T;//暴露给所有组件
+
+
 extern EMOJI_T emoji_array[21];
+extern XIAOZHI_DATA_T xiaozhi_data;
 
 #endif

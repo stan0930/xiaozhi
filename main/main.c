@@ -5,6 +5,7 @@
 #include "xiaozhi_http.h"
 #include "xiaozhi_audio.h"
 #include "xiaozhi_sr.h"
+#include "xiaozhi_data.h"
 
 static const char *TAG = "main";
 
@@ -28,8 +29,17 @@ static void adc_button_callBack(void *button_handle, void *usr_data)
     }
 }
 
+//根组件是否检测到唤醒词，注册回调
+void xiaozhi_wakeup_callBack(void);
+//根组件是否语音状态发生变化，注册回调
+void xiaozhi_sr_state_callBack(void);
+
 void app_main(void)
 {
+    //注册唤醒词的回调
+    xiaozhi_data.sr_detect_wakeup_callBack = xiaozhi_wakeup_callBack;//以后哪个组件检测到唤醒词就注册回调！
+    //注册语音状态发生变化的回调
+    xiaozhi_data.vad_state_change_callBack = xiaozhi_sr_state_callBack;//以后哪个组件语音状态发生变化就注册回调！
     // // 按键初始化
     // xiaozhi_button_init();
 
@@ -61,4 +71,15 @@ void app_main(void)
     
     xiaozhi_sr_init();  
 
+}
+
+void xiaozhi_wakeup_callBack(void)
+{
+    ESP_LOGW(TAG, "我是根组件，检测到唤醒词======================================");
+}
+ 
+//语音状态发生变化
+void xiaozhi_sr_state_callBack(void)
+{
+    ESP_LOGW(TAG, "我是根组件，语音状态发生变化======================================");
 }

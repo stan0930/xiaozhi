@@ -4,6 +4,7 @@
 #include "esp_log.h"
 #include "esp_heap_caps.h"
 #include "xiaozhi_audio.h"
+#include "xiaozhi_data.h"
 
 //1.初始化sr
 void xiaozhi_sr_init(void);

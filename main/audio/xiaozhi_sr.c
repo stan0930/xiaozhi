@@ -17,8 +17,6 @@ void detect_task(void *params);
 void xiaozhi_sr_init(void){
     //1.初始化录音，播放声音组件
     xiaozhi_audio_init();
-
-
     // 1.SR框架(语音识别),语音识别模型初始化->唤醒词检测
     //需要本地flash空间存算法
     srmodel_list_t *model = esp_srmodel_init("model");
@@ -34,10 +32,11 @@ void xiaozhi_sr_init(void){
     afe_config->ns_init = false;  // 禁用噪声消除
     afe_config->wakenet_init = true;
 
-    // 提升了唤醒的灵敏度
+    // 语音活动检测灵敏度调整:对于音频活动检测声音要求,要求高点!
     afe_config->wakenet_mode = DET_MODE_90;
-    //语音活动检测灵敏度
-    afe_config->vad_mode = VAD_MODE_4;
+    // afe_config->vad_min_noise_ms = 2500; // The minimum duration of noise or silence in ms.
+    // afe_config->vad_min_speech_ms = 500; // The minimum duration of speech in ms.
+    afe_config->vad_mode = VAD_MODE_4;   // The larger the mode, the higher the speech  
 
     afe_config->afe_ringbuf_size = 4 * 1024;
 
@@ -86,15 +85,36 @@ void detect_task(void *params){
     while(1){
         //获取到识别结果
         afe_fetch_result_t *result = afe_handle->fetch(afe_data);
+
+        //将来的websocket组件需要知道是否检测到唤醒词
         //wakeup_state:唤醒词检测状态  0:未检测到  1:检测到  2:检测到但是唤醒词不在模型中
         //vad_state:语音活动检测状态  0:静音  1:说话
         if(result->wakeup_state==WAKENET_DETECTED){
-            ESP_LOGW(TAG, "检测到唤醒词======================================");
+            //检测到唤醒词
+            xiaozhi_data.is_wake_flag = true;
+            //别的组件想知道是否检测到唤醒词，注册回调！
+            if(xiaozhi_data.sr_detect_wakeup_callBack!=NULL){
+                xiaozhi_data.sr_detect_wakeup_callBack();
+            }
         }
-        if(result->vad_state==VAD_SPEECH){
-            ESP_LOGW(TAG, "检测到语音活动======================================");
-        }else{
-            ESP_LOGW(TAG, "检测到静音======================================");
+
+        //检测到用户语音状态发生变化！！！！！！
+        //检测到唤醒词：将来ws客户端已经与小智建立了连接
+        //ws组件什么时候发生监听指令：用户没说话，突然说话
+        //ws组件什么时候发生停止监听指令：用户平时说话，突然不说话
+        if(xiaozhi_data.is_wake_flag){
+            //记录当前语音状态
+            xiaozhi_data.current_vad_state = result->vad_state;
+
+            //语音状态发生变化
+            if(xiaozhi_data.current_vad_state!=xiaozhi_data.last_vad_state){
+                //将来可以通过回调的方式通知其他组件语音状态发生变化
+                if(xiaozhi_data.vad_state_change_callBack!=NULL){
+                    xiaozhi_data.vad_state_change_callBack();
+                }
+            }
+            xiaozhi_data.last_vad_state = xiaozhi_data.current_vad_state;
         }
+
     }
 }
