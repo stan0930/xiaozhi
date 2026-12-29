@@ -1,3 +1,20 @@
+/*
+麦克风
+   ↓
+I2S DMA缓冲区
+   ↓
+i2s_buff
+   ↓
+AFE声学前端处理
+   ↓
+RingBuffer（10KB）
+   ↓ memcpy()
+pcm_buffer（1920B）  ← 你问的这个
+   ↓ Opus编码
+opus_buffer（220B容量，预计120B有效数据）
+   ↓
+WebSocket发送（后续）
+*/
 #include <stdint.h>
 #include "xiaozhi_button.h"
 #include "xiaozhi_wifi_sta.h"

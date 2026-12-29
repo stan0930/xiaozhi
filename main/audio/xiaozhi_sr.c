@@ -2,6 +2,7 @@
 static const char *TAG = "xiaozhi_sr";
 //声学前端句柄
 static esp_afe_sr_iface_t *afe_handle = NULL;
+//声学前端数据结构体
 esp_afe_sr_data_t *afe_data;
 //喂数据任务回调函数
 void feed_task(void *params);
@@ -47,11 +48,11 @@ void xiaozhi_sr_init(void){
     //5.声学前端对应配置释放掉!
     afe_config_free(afe_config);
 
-    //6.创建AFE声学前端喂数据的任务：后续处理音频数据相关任务挂在内核1
-    xTaskCreatePinnedToCoreWithCaps(feed_task,"feed_task",32*1024,NULL,5,NULL,1,MALLOC_CAP_SPIRAM);
+    //6.创建AFE声学前端喂数据的任务：后续处理音频数据相关任务挂在内核0
+    xTaskCreatePinnedToCoreWithCaps(feed_task,"feed_task",32*1024,NULL,5,NULL,0,MALLOC_CAP_SPIRAM);
     
     //7.检测结果任务
-    xTaskCreatePinnedToCoreWithCaps(detect_task,"detect_task",32*1024,NULL,5,NULL,1,MALLOC_CAP_SPIRAM);
+    xTaskCreatePinnedToCoreWithCaps(detect_task,"detect_task",32*1024,NULL,5,NULL,0,MALLOC_CAP_SPIRAM);
 }
 
 // 给AFE喂音频数据任务

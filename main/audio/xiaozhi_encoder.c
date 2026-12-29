@@ -8,7 +8,7 @@ esp_audio_enc_handle_t opus_encoder = NULL;
 uint8_t *pcm_buffer = NULL;
 // 用于存储opus数据缓冲区
 uint8_t *opus_buffer = NULL;
-// 原始PCM数据缓冲区大小1920个字节 压缩后220个字节
+// 原始PCM数据缓冲区大小1920个字节 压缩后220个字节，后续会赋值esp_opus_enc_get_frame_size(opus_encoder, &pcm_size, &raw_size);
 int pcm_size = 0, raw_size = 0;
 void encoder_task(void *arg);
 
@@ -34,7 +34,7 @@ void xiaozhi_opus_encoder_init(void)
 
     // 2.开启opus编码器
     esp_opus_enc_open(&opus_config, sizeof(esp_opus_enc_config_t), &opus_encoder);
-
+    // 3.获取opus编码器需要的原始PCM音频数据的字节个数，压缩完成opus音频缓冲区大小
     esp_opus_enc_get_frame_size(opus_encoder, &pcm_size, &raw_size);
 
     // 打印编码器需要的原始PCM音频数据的字节个数，压缩完成opus音频缓冲区大小
