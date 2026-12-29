@@ -92,7 +92,10 @@ void encoder_task(void *arg)
         // opus编码器只要有原始PCM,持续进行压缩编码
         esp_opus_enc_process(opus_encoder, &in_frame, &opus_frame);
 
-        ESP_LOGE(TAG, "缓冲区大小:%d,实际压缩出来opus大小:%d",
-                 opus_frame.len, opus_frame.encoded_bytes);
-    };
+        ESP_LOGE(TAG, "缓冲区大小:%d,实际压缩出来opus大小:%d",opus_frame.len, opus_frame.encoded_bytes);
+        
+        // 5.将压缩后的opus音频数据放置到环形缓冲区中
+        //1.环形缓冲区句柄 2.opus数据 3.实际压缩完成opus音频数据字节个数 4.超时时间
+        xRingbufferSend(xiaozhi_data.encoder_to_ws_ringbuf_handle, opus_frame.buffer,opus_frame.encoded_bytes, portMAX_DELAY);
+    }
 }

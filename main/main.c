@@ -116,6 +116,11 @@ void xiaozhi_sr_state_callBack(void)
 
 //整个项目通讯需要的环形缓冲区创建的方法
 static void xiaozhi_create_ringbuf(void){
-    //创建字节模式环形缓冲区，大小为10KB
+    //sr与encoder任务通讯的环形缓冲区
     xiaozhi_data.sr_to_encoder_ringbuf_handle = xRingbufferCreateWithCaps(10*1024,RINGBUF_TYPE_BYTEBUF,MALLOC_CAP_SPIRAM);
+    //将来编码器与ws任务通信的环形缓冲区
+    xiaozhi_data.encoder_to_ws_ringbuf_handle = xRingbufferCreateWithCaps(10*1024,RINGBUF_TYPE_NOSPLIT,MALLOC_CAP_SPIRAM);
+    //ws组件与解码器组件使用的环形缓冲区
+    xiaozhi_data.ws_to_decoder_ringbuf_handle = xRingbufferCreateWithCaps(10*1024,RINGBUF_TYPE_NOSPLIT,MALLOC_CAP_SPIRAM);
+    
 }

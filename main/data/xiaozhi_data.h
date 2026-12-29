@@ -30,6 +30,12 @@ typedef struct{
 
     //sr与encoder任务通讯的句柄
     RingbufHandle_t sr_to_encoder_ringbuf_handle;
+
+    //encoder与ws任务通信句柄
+    RingbufHandle_t encoder_to_ws_ringbuf_handle;
+
+    //ws与decoder任务通信的句柄
+    RingbufHandle_t ws_to_decoder_ringbuf_handle;
 }XIAOZHI_DATA_T;//暴露给所有组件
 
 
