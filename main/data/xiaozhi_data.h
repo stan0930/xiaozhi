@@ -2,6 +2,9 @@
 #define XIAOZHI_DATA_H
 #include "stdbool.h"
 #include "esp_vad.h"
+#include "freertos/ringbuf.h"
+
+
 
 //用一个结构体变量表示一个表情：21个
 typedef struct{
@@ -25,7 +28,8 @@ typedef struct{
     //注册语音状态发生变化回调
     void (*vad_state_change_callBack)(void);
 
-
+    //sr与encoder任务通讯的句柄
+    RingbufHandle_t sr_to_encoder_ringbuf_handle;
 }XIAOZHI_DATA_T;//暴露给所有组件
 
 

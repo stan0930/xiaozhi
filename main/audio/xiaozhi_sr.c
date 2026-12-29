@@ -1,17 +1,12 @@
 #include "xiaozhi_sr.h"
-
 static const char *TAG = "xiaozhi_sr";
-
 //声学前端句柄
 static esp_afe_sr_iface_t *afe_handle = NULL;
 esp_afe_sr_data_t *afe_data;
-
 //喂数据任务回调函数
 void feed_task(void *params);
 //语音检测任务回调函数
 void detect_task(void *params);
-
-
 //SR框架是esp32提供的专门进行本地语音识别组件
 //SR->AFE声学前端：检测唤醒词[wakenet算法1-10] vad->语音活动检测
 void xiaozhi_sr_init(void){
@@ -115,6 +110,15 @@ void detect_task(void *params){
             }
             xiaozhi_data.last_vad_state = xiaozhi_data.current_vad_state;
         }
-
+        //SR组件语音识别任务，向编码器任务传输音频数据(PCM)通信
+        if(xiaozhi_data.is_wake_flag && xiaozhi_data.current_vad_state==VAD_SPEECH){
+            //音频数据发送SR_TO_ENCODER环形缓冲区
+            if(result->vad_cache_size>0){
+                xRingbufferSend(xiaozhi_data.sr_to_encoder_ringbuf_handle,result->vad_cache,result->vad_cache_size,portMAX_DELAY);
+            }
+            if(result->data_size>0){
+                xRingbufferSend(xiaozhi_data.sr_to_encoder_ringbuf_handle,result->data,result->data_size,portMAX_DELAY);
+            }
+        }       
     }
 }

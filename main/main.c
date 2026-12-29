@@ -7,7 +7,7 @@
 #include "xiaozhi_sr.h"
 #include "xiaozhi_data.h"
 #include "xiaozhi_encoder.h"
-#include "freeertos/ring_buffer.h"
+#include "freertos/ringbuf.h"
 
 static const char *TAG = "main";
 
@@ -36,10 +36,15 @@ void xiaozhi_wakeup_callBack(void);
 //根组件是否语音状态发生变化，注册回调
 void xiaozhi_sr_state_callBack(void);
 //用于任务间通讯的ring buffer
-RingBufferHandle_t ring_buffer = NULL;
+RingbufHandle_t ring_buffer = NULL;
+
+//用于任务间通讯环形缓冲区创建
+static void xiaozhi_create_ringbuf(void);
 
 void app_main(void)
-{
+{   
+    //1.创建用于任务间通讯的ring buffer
+    xiaozhi_create_ringbuf();
     //注册唤醒词的回调
     xiaozhi_data.sr_detect_wakeup_callBack = xiaozhi_wakeup_callBack;//以后哪个组件检测到唤醒词就注册回调！
     //注册语音状态发生变化的回调
@@ -92,4 +97,8 @@ void xiaozhi_sr_state_callBack(void)
     ESP_LOGW(TAG, "我是根组件，语音状态发生变化======================================");
 }
 
-//整个项目通讯需要的环形缓冲区需要的方法
+//整个项目通讯需要的环形缓冲区创建的方法
+static void xiaozhi_create_ringbuf(void){
+    //创建字节模式环形缓冲区，大小为10KB
+    xiaozhi_data.sr_to_encoder_ringbuf_handle = xRingbufferCreateWithCaps(10*1024,RINGBUF_TYPE_BYTEBUF,MALLOC_CAP_SPIRAM);
+}
