@@ -6,6 +6,8 @@
 #include "xiaozhi_audio.h"
 #include "xiaozhi_sr.h"
 #include "xiaozhi_data.h"
+#include "xiaozhi_encoder.h"
+#include "freeertos/ring_buffer.h"
 
 static const char *TAG = "main";
 
@@ -33,6 +35,8 @@ static void adc_button_callBack(void *button_handle, void *usr_data)
 void xiaozhi_wakeup_callBack(void);
 //根组件是否语音状态发生变化，注册回调
 void xiaozhi_sr_state_callBack(void);
+//用于任务间通讯的ring buffer
+RingBufferHandle_t ring_buffer = NULL;
 
 void app_main(void)
 {
@@ -68,8 +72,12 @@ void app_main(void)
     //     //播放录制的音频数据
     //     xiaozhi_audio_play(buf, sizeof(buf));
     // }
-    
+
+    // 初始化语音识别
     xiaozhi_sr_init();  
+
+    // 初始化opus编码器
+    xiaozhi_opus_encoder_init();
 
 }
 
@@ -83,3 +91,5 @@ void xiaozhi_sr_state_callBack(void)
 {
     ESP_LOGW(TAG, "我是根组件，语音状态发生变化======================================");
 }
+
+//整个项目通讯需要的环形缓冲区需要的方法
