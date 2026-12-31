@@ -74,7 +74,7 @@ static void event_handler(void* arg, esp_event_base_t event_base,int32_t event_i
             case WIFI_PROV_END:
                 xiaozhi_lvgl_del_qrcode();
                 //配网结束，反初始化管理器，配网结束不再需要蓝牙
-                    xiaozhi_lvgl_update_title("尚硅谷AI小智");
+                    xiaozhi_lvgl_update_title("AI小智");
                     xiaozhi_lvgl_update_face("angry");
                     xiaozhi_lvgl_update_dialogue("你好呀,我是小智,有什么想和我聊的吗?");
                 wifi_prov_mgr_deinit();

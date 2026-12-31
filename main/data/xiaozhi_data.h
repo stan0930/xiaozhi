@@ -15,6 +15,9 @@ typedef struct{
 //给后面websocket组件用的结构体成员，用于保存sr检测到的唤醒词
 //定义一个结构体：将来全部组件共用数据，都挂在结构体身上
 typedef struct{
+    //存储服务器地址 + token
+    char * server_url;
+    char * server_token;
     //SR:用于标记是否检测到唤醒词
     //结构体成员用于保存sr是否检测到唤醒词
     bool is_wake_flag;
@@ -36,6 +39,15 @@ typedef struct{
 
     //ws与decoder任务通信的句柄
     RingbufHandle_t ws_to_decoder_ringbuf_handle;
+
+    // 事件标志组句柄
+    EventGroupHandle_t xiaozhi_event_group_handle;
+
+    // 将来处理文本消息内容
+    void (*text_msg_callBack)(char *text, int len);
+    // 将来处理音频消息内容
+    void (*audio_msg_callBack)(char *audio, int len);
+
 }XIAOZHI_DATA_T;//暴露给所有组件
 
 

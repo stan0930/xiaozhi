@@ -235,6 +235,9 @@ static void xiaozhi_http_JSONParse(char * json_str){
         char *url = cJSON_GetObjectItem(websocket, "url")->valuestring;
         char *token = cJSON_GetObjectItem(websocket, "token")->valuestring;
         ESP_LOGI(TAG, "url=%s, token=%s", url, token);
+        //将服务器地址 + token 保存到结构体中
+        xiaozhi_data.server_url = url;
+        xiaozhi_data.server_token = token;
     }
 
     //2.判断用户是否激活成功，我们一直向服务器发起post请求查看是否激活
@@ -274,7 +277,7 @@ void xiaozhi_http_task(void *pvParameters){
             //状态：200 表示激活 202激活失败
             if(status_code==200){
                 //更新标题，标题，对话内容
-                xiaozhi_lvgl_update_title("尚硅谷AI小智");
+                xiaozhi_lvgl_update_title("AI小智");
                 xiaozhi_lvgl_update_face("happy");
                 xiaozhi_lvgl_update_dialogue("你好啊，我是小智啊，你有什么想跟我聊的吗？");
 

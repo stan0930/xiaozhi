@@ -11,6 +11,7 @@ idf_component_register(
                     "./audio/xiaozhi_sr.c"
                     "./audio/xiaozhi_encoder.c"
                     "./audio/xiaozhi_decoder.c"
+                    "./websocket/xiaozhi_websocket.c"
                     INCLUDE_DIRS 
                     "."
                     "./button"
@@ -20,5 +21,6 @@ idf_component_register(
                     "./data"
                     "./http"
                     "./audio"
+                    "./websocket"
                     EMBED_FILES image.jpg
                     )

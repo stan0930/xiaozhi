@@ -31,14 +31,14 @@ void decoder_task(void *params){
         .buffer = heap_caps_malloc(10 * 1024, MALLOC_CAP_SPIRAM),  //开辟空间用于存储解码出来PCM数据
         .len = 10*1024,       //用于存储，解码后的pcm数据长度字节个数
     };
-    while(1){
+    while(1){// 外层循环：不断接收新的Opus音频包
         //提取缓冲区中要解码的opus数据
         void *data = xRingbufferReceive(xiaozhi_data.ws_to_decoder_ringbuf_handle,&opus_frame.len,portMAX_DELAY);
         opus_frame.buffer = data;
         esp_audio_dec_info_t aud_info;//解码信息结构体，用于存储解码信息
 
         //解码不是一次性完成，
-        while(opus_frame.len > 0){
+        while(opus_frame.len > 0){// 内层循环：处理完当前音频包
             //opus开始解码
             esp_opus_dec_decode(decoder,&opus_frame,&pcm_frame,&aud_info);
             //解完码的部分播放
