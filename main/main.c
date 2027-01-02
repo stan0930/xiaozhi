@@ -99,6 +99,9 @@ void app_main(void)
     // 初始化HTTP
     xiaozhi_http_init();
 
+    //标志小智服务器处于空闲状态
+    xiaozhi_data.server_state = SERVER_STATE_IDLE;
+
     // 初始化ws客户端
     xiaozhi_websocket_client_init();
 
@@ -111,21 +114,59 @@ void app_main(void)
     xiaozhi_opus_decoder_init();
 
     //创建一个测试任务test
-    //xTaskCreatePinnedToCoreWithCaps(test,"test",32*1024,NULL,5,NULL,1,MALLOC_CAP_SPIRAM);
+    xTaskCreatePinnedToCoreWithCaps(test,"test",32*1024,NULL,5,NULL,1,MALLOC_CAP_SPIRAM);
 }
 
 void xiaozhi_wakeup_callBack(void)
 {
     ESP_LOGW(TAG, "我是根组件，检测到唤醒词======================================");
-
-    // 与服务器端建立连接,并且首次对话!!!!!!
-    xiaozhi_websocket_client_connect();
+    //当SR组件检测唤醒词，在ws客户端建立连接，并且实现首次对话！
+    //唤醒词判断
+    if(xiaozhi_data.server_state == SERVER_STATE_IDLE){
+        //如果服务器是空闲状态，就发送一个连接指令给服务器
+        xiaozhi_websocket_client_connect();
+    }else if(xiaozhi_data.server_state == SERVER_STATE_LISTENING){
+        //小智正在说话，但是有喊了一声唤醒词，终止！
+        xiaozhi_websocket_client_send_stop();
+        //重新唤醒
+        xiaozhi_websocket_client_send_wakeup();
+    }
+    
 }
  
 //语音状态发生变化
 void xiaozhi_sr_state_callBack(void)
 {
     ESP_LOGW(TAG, "我是根组件，语音状态发生变化======================================");
+    //sr提供的，语音状态vad发生变化，会触发
+    //判断出：如果用户没有说话【静音】，突然开口说话 ，ws客户端发送一个开始监听的命令
+    //判断出：如果用户说话，说了一会，不说话了，ws客户端需要发送一个结束监听的命令
+
+    if(xiaozhi_data.current_vad_state == VAD_SPEECH){
+        //走这个分之：SR检测声音，有可能用户，也有可能小智
+        if(xiaozhi_data.server_state==SERVER_STATE_IDLE){
+            //如果SR模块检测到用户说话，且服务器是空闲状态，就发送一个开始监听的命令给服务器
+            xiaozhi_websocket_client_send_start_listen();
+
+            //修改服务器状态为监听中
+            xiaozhi_data.server_state = SERVER_STATE_LISTENING;
+
+            ESP_LOGE(TAG, "服务器开始监听");
+        }
+    }
+
+    //用户说话完毕，发送一个结束监听的命令给服务器
+    if(xiaozhi_data.current_vad_state == VAD_SILENCE){
+        //小智没有说话，用户也没有说话，就发送一个结束监听的命令给服务器
+        if(xiaozhi_data.server_state != SERVER_STATE_SPEAKING){
+            //取消监听指令，不让服务器监听用户音频数据
+            xiaozhi_websocket_client_send_stop_listen();
+            //修改服务器状态为空空闲状态
+            xiaozhi_data.server_state = SERVER_STATE_IDLE;
+
+            ESP_LOGE(TAG, "服务器结束监听");
+        }
+    }
 }
 
 //整个项目通讯需要的环形缓冲区创建的方法
@@ -139,12 +180,16 @@ static void xiaozhi_create_ringbuf(void){
     
 }
 
+//拿到环形缓冲区里编码完成的opus数据，发送给服务器
 void test(void *params){
     while(1){
         //编码器与ws缓冲区内部已经压缩opus数据提取出来
         size_t len=0;
         void *data = xRingbufferReceive(xiaozhi_data.encoder_to_ws_ringbuf_handle,&len,portMAX_DELAY);
         if(data!=NULL){
+
+            //如果服务器状态为listen->用户说话的，而且服务器处于监听状态，就发送音频数据给服务器
+            xiaozhi_websocket_client_send_audio_data((char *)data,len);
             //释放缓冲区已经压缩的音频数据
             vRingbufferReturnItem(xiaozhi_data.encoder_to_ws_ringbuf_handle,data);
         }
@@ -195,12 +240,16 @@ void xiaozhi_process_text(char *text, int len)
         {
 
             xiaozhi_lvgl_update_title("说话中.......");
+            // 标记服务器状态为说话
+            xiaozhi_data.server_state = SERVER_STATE_SPEAKING;
         }
 
         // 小智说话结束.它闭嘴了
         if (strcmp(state, "stop") == 0)
         {
             xiaozhi_lvgl_update_title("AI小智");
+            // 标记服务器状态为空闲
+            xiaozhi_data.server_state = SERVER_STATE_IDLE;
         }
     }
 

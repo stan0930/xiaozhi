@@ -19,7 +19,7 @@ void xiaozhi_sr_init(void){
 
     // 2.SR框架当中比较重要一部分:AFE声学前端算法,可以检测唤醒词,检测语音状态变化!  说话还是没说话
     // 1.M,代表SR框架语音识别源,来自于单个麦克风  2.语音唤醒词检测模型算法  3.AFE声学前端使用场景【语音识别场景】  4.性能选择
-    afe_config_t *afe_config = afe_config_init("M", model, AFE_TYPE_FD , AFE_MODE_HIGH_PERF);
+    afe_config_t *afe_config = afe_config_init("M", model, AFE_TYPE_FD , AFE_MODE_LOW_COST);
 
     // 为了优化AFE声学前端语音识别精准度!!!!
     // 关闭一些硬件上本来就不支持的功能 免得出现反效果

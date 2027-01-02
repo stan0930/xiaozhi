@@ -53,7 +53,7 @@ static void websocket_event_handler(void *handler_args, esp_event_base_t base, i
         //ws客户端接收到服务器端返回数据
     case WEBSOCKET_EVENT_DATA:
         ESP_LOGI(TAG, "WEBSOCKET_EVENT_DATA");
-// 将来虾哥服务器返回内容:文本、语音(二进制数据),进行区分处理!
+        // 将来虾哥服务器返回内容:文本、语音(二进制数据),进行区分处理!
         // 可以通过op_code码进行区分
         // 文本消息
         if (data->op_code == 1)
@@ -86,9 +86,13 @@ static void websocket_event_handler(void *handler_args, esp_event_base_t base, i
             log_error_if_nonzero("captured as transport's socket errno",  data->error_handle.esp_transport_sock_errno);
         }
         break;
-        //ws客户端与服务器端断开连接时会执行这里
+    //ws客户端与服务器端断开连接时会执行这里
     case WEBSOCKET_EVENT_FINISH:
         ESP_LOGI(TAG, "WEBSOCKET_EVENT_FINISH");
+
+        //清除标志
+        xiaozhi_data.is_wake_flag = false;
+        xiaozhi_data.server_state = SERVER_STATE_IDLE;
         break;
     }
 }
@@ -171,4 +175,30 @@ void xiaozhi_websocket_client_connect(void)
 
     // 6.发送唤醒词进行第一次对话
     xiaozhi_websocket_client_send_wakeup();
+}
+
+
+//ws客户端给小智发送开始监听命令
+void xiaozhi_websocket_client_send_start_listen(void){
+    char * listen = "{\"session_id\":\"xxx\",\"type\":\"listen\",\"state\":\"start\",\"mode\":\"manual\"}";
+    xiaozhi_websocket_client_SendText(listen, strlen(listen));
+}
+
+
+//ws客户端给小智发送停止监听命令
+void xiaozhi_websocket_client_send_stop_listen(void){
+    char * stop = "{\"session_id\":\"xxx\",\"type\":\"listen\",\"state\":\"stop\",\"mode\":\"manual\"}";
+    xiaozhi_websocket_client_SendText(stop, strlen(stop));
+}
+
+//发送音频的方法
+void xiaozhi_websocket_client_send_audio_data(char *data,int len){
+    //发送音频数据方法
+    esp_websocket_client_send_bin(websocket_client,data,len,2000);
+}
+
+//ws客户端给小智发送终止命令，服务器不在给客户端发送文本，音频立即终止
+void xiaozhi_websocket_client_send_stop(void){
+    char * abort = "{\"session_id\":\"xxx\",\"type\":\"abort\",\"reason\":\"wake_word_detected\"}";
+    xiaozhi_websocket_client_SendText(abort, strlen(abort));
 }

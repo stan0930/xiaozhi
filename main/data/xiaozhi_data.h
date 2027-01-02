@@ -12,6 +12,17 @@ typedef struct{
     char * text;
 }EMOJI_T;
 
+//表示服务器状态
+typedef enum{
+    //服务器没说话
+    SERVER_STATE_IDLE = 0,
+    //服务器说话
+    SERVER_STATE_SPEAKING = 1,
+    //服务器监听
+    SERVER_STATE_LISTENING = 2,
+}SERVER_STATE_T;
+
+
 //给后面websocket组件用的结构体成员，用于保存sr检测到的唤醒词
 //定义一个结构体：将来全部组件共用数据，都挂在结构体身上
 typedef struct{
@@ -47,6 +58,9 @@ typedef struct{
     void (*text_msg_callBack)(char *text, int len);
     // 将来处理音频消息内容
     void (*audio_msg_callBack)(char *audio, int len);
+
+    //标记服务器状态
+    SERVER_STATE_T server_state;
 
 }XIAOZHI_DATA_T;//暴露给所有组件
 

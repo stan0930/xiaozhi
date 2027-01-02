@@ -26,7 +26,7 @@ void xiaozhi_opus_encoder_init(void)
         .bitrate = 16000,                                    // 编码器压缩bit率,会影响到输出opus音频数据字节个数 6000-256000
         .frame_duration = ESP_OPUS_ENC_FRAME_DURATION_60_MS, // 编码器每一次进行编码音频时间长度60ms
         .application_mode = ESP_OPUS_ENC_APPLICATION_VOIP,   // 语音识别应用场景
-        .complexity = 5,                                     // 编码复杂程度【0-10】,数值越大编码复杂度越大,吃算力!
+        .complexity = 3,                                     // 编码复杂程度【0-10】,数值越大编码复杂度越大,吃算力!
         .enable_fec = false,                                 // 编码音频数据没有备份
         .enable_dtx = false,                                 // 检测到没人说话时，干脆少发/不发音频包
         .enable_vbr = false,                                 // 编码器bit率固定的,不需要变化
